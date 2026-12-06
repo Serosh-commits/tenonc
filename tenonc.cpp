@@ -89,6 +89,16 @@ struct Lexer{
                 advance();
                 continue;
             }
+
+            if(c == '/' && peek(1) == '/'){
+                while(pos < src.size() && peek != '\n'){
+                    advance();
+                }
+
+                continue;
+            }
+            
+
             error_at(tok_line, tok_col, std::string("unexpected character at ") + c + "'");
         }
 
