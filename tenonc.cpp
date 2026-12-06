@@ -3,9 +3,24 @@
 #include<fstream>
 #include<cstdlib>
 #include<string>
+#include<vector>
 
 std::string g_path;
 std::string g_source;
+
+enum class TokenKind{
+    Int, 
+    Ident,
+    NewLine,
+    Eof
+};
+
+struct Token{
+    TokenKind kind;
+    std::string text;
+    int line;
+    int col;
+}
 
 [[noreturn]]void error_at(int line,int col, const std::string& message){
     std::cerr<< g_path << ":" << line <<":"<<col<<": error:"<<message<<"\n";
