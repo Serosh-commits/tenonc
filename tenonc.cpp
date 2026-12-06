@@ -22,7 +22,31 @@ struct Token{
     int col;
 };
 
-struct lexer{
+[[noreturn]]void error_at(int line,int col, const std::string& message){
+    std::cerr<< g_path << ":" << line <<":"<<col<<": error:"<<message<<"\n";
+
+    size_t start = 0;
+    int current = 1;
+
+    while(current < line && start < g_source.size()){
+        if (g_source[start] == '\n'){
+            current++;
+        }
+
+        start++;
+    }
+
+    size_t end = g_source.find('\n', start);
+    if(end == std::string::npos){
+        end = g_source.size();
+    }
+
+    std::cerr<<"  "<<g_source.substr(start, end - start);
+    std::cerr<<"  "<<std::string(col-1,' ')<<"\n";
+    std::exit(EXIT_FAILURE);
+}
+
+struct Lexer{
     std::string src;
     size_t pos = 0;
     int line = 1;
@@ -54,31 +78,30 @@ struct lexer{
     void add(TokenKind kind, const std::string& text, int tok_line, int tok_col){
         tokens.push_back(Token{kind, text, line, col});
     }
+    
+    void run(){
+        while(pos < src.size()){
+            char c = peek();
+            int tok_line = line;
+            int tok_col = col;
 
-};
-
-[[noreturn]]void error_at(int line,int col, const std::string& message){
-    std::cerr<< g_path << ":" << line <<":"<<col<<": error:"<<message<<"\n";
-
-    size_t start = 0;
-    int current = 1;
-
-    while(current < line && start < g_source.size()){
-        if (g_source[start] == '\n'){
-            current++;
+            if(c == ' '||  c == '\t' || c == '\r' || c == '\n' ){
+                advance();
+                continue;
+            }
+            error_at(tok_line, tok_col, std::string("unexpected character at ") + c + "'");
         }
 
-        start++;
+        add(TokenKind::Eof,"",line, col );
     }
+};
 
-    size_t end = g_source.find('\n', start);
-    if(end == std::string::npos){
-        end = g_source.size();
-    }
 
-    std::cerr<<"  "<<g_source.substr(start, end - start);
-    std::cerr<<"  "<<std::string(col-1,' ')<<"\n";
-    std::exit(EXIT_FAILURE);
+std::vector<Token> lex(const std::string& src){
+    Lexer lexer;
+    lexer.src = src;
+    lexer.run();
+    return lexer.tokens;
 }
 
 std::string read_file(const std::string& path){
@@ -108,6 +131,8 @@ int main(int argc, char *argv[]){
     
     g_path = path;
     g_source = read_file(g_path);
-    std::cout<<g_source;
+    
+    std::vector<Token> tokens = lex(g_source);
+    std::cout<<tokens.size();
     return EXIT_SUCCESS;
 }
