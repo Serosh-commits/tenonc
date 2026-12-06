@@ -20,7 +20,42 @@ struct Token{
     std::string text;
     int line;
     int col;
-}
+};
+
+struct lexer{
+    std::string src;
+    size_t pos = 0;
+    int line = 1;
+    int col = 1;
+    std::vector<Token> tokens;
+
+    char peek(size_t ahead = 0) const {
+        size_t i = pos + ahead;
+        if(i < src.size()){
+            return src[i];
+        }
+
+        return '\0';
+    }
+
+    char advance(){
+        char c = src[pos];
+        pos++;
+        if(c == '\n'){
+            line++;
+            col = 1;
+        } else {
+            col++;
+        }
+
+        return c;
+    }
+
+    void add(TokenKind kind, const std::string& text, int tok_line, int tok_col){
+        tokens.push_back(Token{kind, text, line, col});
+    }
+
+};
 
 [[noreturn]]void error_at(int line,int col, const std::string& message){
     std::cerr<< g_path << ":" << line <<":"<<col<<": error:"<<message<<"\n";
