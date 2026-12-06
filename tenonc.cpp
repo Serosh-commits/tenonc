@@ -4,6 +4,33 @@
 #include<cstdlib>
 #include<string>
 
+std::string g_path;
+std::string g_source;
+
+[[noreturn]]void error_at(int line,int col, const std::string& message){
+    std::cerr<< g_path << ":" << line <<":"<<col<<": error:"<<message<<"\n";
+
+    size_t start = 0;
+    int current = 1;
+
+    while(current < line && start < g_source.size()){
+        if (g_source[start] == '\n'){
+            current++;
+        }
+
+        start++;
+    }
+
+    size_t end = g_source.find('\n', start);
+    if(end == std::string::npos){
+        end = g_source.size();
+    }
+
+    std::cerr<<"  "<<g_source.substr(start, end - start);
+    std::cerr<<"  "<<std::string(col-1,' ')<<"\n";
+    std::exit(EXIT_FAILURE);
+}
+
 std::string read_file(const std::string& path){
     std::ifstream file(path);
 
@@ -29,8 +56,8 @@ int main(int argc, char *argv[]){
         return EXIT_FAILURE;
     }
     
-    std::string source = read_file(path);
-    
-    std::cout<<source; 
+    g_path = path;
+    g_source = read_file(g_path);
+    std::cout<<g_source;
     return EXIT_SUCCESS;
 }
