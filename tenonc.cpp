@@ -71,6 +71,7 @@ struct Lexer{
     char advance(){
         char c = src[pos];
         pos++;
+
         if(c == '\n'){
             line++;
             col = 1;
@@ -81,7 +82,7 @@ struct Lexer{
         return c;
     }
 
-    void add(TokenKind kind, const std::string& text, int tok_line, int tok_col){
+    void add_token(TokenKind kind, const std::string& text, int tok_line, int tok_col){
         tokens.push_back(Token{kind, text, tok_line, tok_col});
     }
     
@@ -92,7 +93,7 @@ struct Lexer{
             advance();
         }    
         
-        add(TokenKind::Int, src.substr(start, pos - start), tok_line, tok_col);
+        add_token(TokenKind::Int, src.substr(start, pos - start), tok_line, tok_col);
     }    
 
     void run(){
@@ -101,7 +102,14 @@ struct Lexer{
             int tok_line = line;
             int tok_col = col;
 
-            if(c == ' '||  c == '\t' || c == '\r' || c == '\n' ){
+            if(c == '\n'){
+                advance();
+                add_token(TokenKind::NewLine, "\n", tok_line, tok_col);
+                continue;
+            }
+
+            if(c == ' '||  c == '\t' || c == '\r' ){
+               
                 advance();
                 continue;
             }
@@ -120,10 +128,10 @@ struct Lexer{
             }
             
 
-            error_at(tok_line, tok_col, std::string("unexpected character at ") + c + "'");
+            error_at(tok_line, tok_col, std::string("unexpected character '") + c + "'");
         }
 
-        add(TokenKind::Eof,"",line, col );
+        add_token(TokenKind::Eof,"",line, col );
     }
 };
 
