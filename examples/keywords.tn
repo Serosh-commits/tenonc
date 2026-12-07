@@ -1,0 +1,15 @@
+fn main(){
+    let t = 1;
+    
+    if(t < 1){
+    
+    } else {
+        return false;
+    }
+
+    while(){
+    
+    }
+    
+    return true;
+}

@@ -116,7 +116,27 @@ struct Lexer{
     size_t pos = 0;
     int line = 1;
     int col = 1;
+    int paren_depth = 0;
     std::vector<Token> tokens;
+
+    bool ends_statement() const{
+        if(tokens.empty() || paren_depth > 0){
+            return false;
+        }
+
+        switch(tokens.back().kind){
+            case TokenKind::Int:
+            case TokenKind::Ident:
+            case TokenKind::True:
+            case TokenKind::False:
+            case TokenKind::Return:
+            case TokenKind::RBrace:
+            case TokenKind::RightParen:
+                return true;
+            default:
+                return false;
+        }
+    }
 
     char peek(size_t ahead = 0) const {
         size_t i = pos + ahead;
@@ -187,9 +207,11 @@ struct Lexer{
         switch(c){
             case '(':
                 kind = TokenKind::LeftParen;
+                paren_depth++;
                 break;
             case ')':
                 kind = TokenKind::RightParen;
+                paren_depth--;
                 break;
             case '{':
                 kind = TokenKind::LBrace;
@@ -214,6 +236,9 @@ struct Lexer{
                 break;
             case '%':
                 kind = TokenKind::Percent;
+                break;
+            case ':':
+                kind = TokenKind::Colon;
                 break;
             case '-':
                 kind = match('>') ? TokenKind::Arrow : TokenKind::Minus;
@@ -291,6 +316,10 @@ struct Lexer{
             symbol(tok_line, tok_col);
         }
 
+        //file whose last line has no line break still ends its last statement
+        if(ends_statement()){
+            add_token(TokenKind::NewLine, "", line, col);
+        }
         add_token(TokenKind::Eof,"",line, col );
     }
 };
