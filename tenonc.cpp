@@ -77,28 +77,6 @@ const std::map<std::string, TokenKind> Keywords = {
    {"false", TokenKind::False}
 };
 
-struct Token{
-    TokenKind kind;
-    std::string text;
-    int line;
-    int col;
-};
-
-struct Expr{
-    ExprKind kind = ExprKind::Int;
-    int line = 0;
-    int col = 0;
-
-    long long value  = 0;
-    std::string name; 
-
-    TokenKind op = TokenKind::Eof;
-
-    Expr* left = nullptr;
-    Expr* right = nullptr;
-    std::vector<Expr*>args;
-};
-
 [[noreturn]]void error_at(int line,int col, const std::string& message){
     std::cerr<< g_path << ":" << line <<":"<<col<<": error:"<<message<<"\n";
 
@@ -122,6 +100,91 @@ struct Expr{
     std::cerr<<"  "<<std::string(col-1,' ')<<"^\n";
     std::exit(EXIT_FAILURE);
 }
+
+struct Token{
+    TokenKind kind;
+    std::string text;
+    int line;
+    int col;
+};
+
+struct Expr{
+    ExprKind kind = ExprKind::Int;
+    int line = 0;
+    int col = 0;
+
+    long long value  = 0;
+    std::string name; 
+
+    TokenKind op = TokenKind::Eof;
+
+    Expr* left = nullptr;
+    Expr* right = nullptr;
+    std::vector<Expr*>args;
+};
+
+struct Parser {
+    std::vector<Token> tokens;
+    size_t pos = 0;
+
+    const Token& peek() const {
+        return tokens[pos];
+    }
+
+    bool check(TokenKind kind) const{
+        return peek().kind == kind;
+    }
+
+    Token advance() {
+        Token t = tokens[pos]; 
+        if(t.kind != TokenKind::Eof){
+            pos++;
+        }
+
+        return t;
+    }
+    
+    bool match(TokenKind kind){
+        if(check(kind)){
+            advance();
+            return true;
+        }
+
+        return false;
+    }
+
+    std::string describe(const Token& t) const {
+        if(t.kind == TokenKind::NewLine){
+            return "end of line";
+        }
+
+        if(t.kind == TokenKind::Eof){
+            return "end of the file";
+        }
+
+        return "'" + t.text + "'";
+    }
+
+    [[noreturn]] void error_here(const std::string& message){
+        error_at(peek().line, peek().col, message);
+    }
+
+    Token except(TokenKind kind, const std::string& what){
+        if(!check(kind)){
+            error_here("excepted" + what + ", found" + describe(peek()));
+        }
+
+        return advance();
+    }
+
+    Expr* new_expr(ExprKind kind, const Token& at){
+        Expr* e = new Expr();
+        e->kind = kind;
+        e->line = at.line;
+        e->col = at.col;
+        return e;
+    }
+};
 
 bool is_digit(char c){
     return c >= '0' && c <= '9';
