@@ -5,6 +5,7 @@
 #include<string>
 #include<vector>
 #include<algorithm>
+#include<map>
 
 std::string g_path;
 std::string g_source;
@@ -12,6 +13,14 @@ std::string g_source;
 enum class TokenKind{
     Int, 
     Ident,
+    Fn,
+    Let,
+    If,
+    Else,
+    While,
+    Return,
+    True,
+    False,
     LeftParen,
     RightParen,
     LBrace,
@@ -40,10 +49,22 @@ enum class TokenKind{
 };
 
 const char* KIND_NAMES[] = {
-    "Int", "Ident", "LeftParen", "RightParen", "LBrace", "RBrace",
+    "Int", "Ident","Fn","Let","If","Else","While","Return","True","False", "LeftParen", "RightParen", "LBrace", "RBrace",
     "Comma", "Colon", "SemiColon", "Arrow", "Plus", "Minus", "Star",
     "Slash", "Percent", "Assign", "Eq", "Noteq", "Less", "Greater",
     "Greatereq", "Lessereq", "And", "Or", "Not", "NewLine", "Eof"
+};
+
+const std::map<std::string, TokenKind> Keywords = {
+   {"fn", TokenKind::Fn},
+   {"let",TokenKind::Let},
+   {"var",TokenKind::Var},
+   {"if", TokenKind::If},
+   {"else",TokenKind::Else},
+   {"while",TokenKind::While},
+   {"return",TokenKind::Return},
+   {"true", TokenKind::True},
+   {"false", TokenKind::False}
 };
 
 struct Token{
@@ -147,8 +168,14 @@ struct Lexer{
         while(is_alnum(peek())){
             advance();
         }
-
-        add_token(TokenKind::Ident, src.substr(start, pos - start), tok_line, tok_col);
+        
+        std::string word = src.substr(start, pos - start);
+        auto keyword = Keywords.find(word);
+        if(keyword != Keywords.end()){
+            add_token(keyword->second, word, tok_line, tok_col);
+        } else {
+            add_token(TokenKind::Ident, src.substr(start, pos - start), tok_line, tok_col);        
+        }
     }
     
     void symbol(int tok_line, int tok_col){
