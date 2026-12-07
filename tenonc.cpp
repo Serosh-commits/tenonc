@@ -19,11 +19,32 @@ enum class TokenKind{
     Comma,
     Colon,
     SemiColon,
+    Arrow,
+    Plus,
+    Minus,
+    Star,
+    Slash,
+    Percent,
+    Assign,
+    Eq,
+    Noteq,
+    Less,
+    Greater,
+    Greatereq,
+    Lessereq,
+    And,
+    Or,
+    Not,
     NewLine,
     Eof
 };
 
-const char* KIND_NAMES[] = {"Int", "Ident","LeftParen","RightParen", "LBrace", "RBrace", "Comma", "Colon", "SemiColon","NewLine","Eof"};
+const char* KIND_NAMES[] = {
+    "Int", "Ident", "LeftParen", "RightParen", "LBrace", "RBrace",
+    "Comma", "Colon", "SemiColon", "Arrow", "Plus", "Minus", "Star",
+    "Slash", "Percent", "Assign", "Eq", "Noteq", "Less", "Greater",
+    "Greatereq", "Lessereq", "And", "Or", "Not", "NewLine", "Eof"
+};
 
 struct Token{
     TokenKind kind;
@@ -102,6 +123,14 @@ struct Lexer{
         tokens.push_back(Token{kind, text, tok_line, tok_col});
     }
     
+    bool match(char excpected){
+        if(peek() == excpected){
+            advance();
+            return true;
+        }
+
+        return false;
+    }
     void number(int tok_line, int tok_col){
         size_t start = pos;
         
@@ -146,6 +175,49 @@ struct Lexer{
             case ';':
                 kind = TokenKind::SemiColon;
                 break;
+            case '+':
+                kind = TokenKind::Plus;
+                break;
+            case '*':
+                kind = TokenKind::Star;
+                break;
+            case '/':
+                kind = TokenKind::Slash;
+                break;
+            case '%':
+                kind = TokenKind::Percent;
+                break;
+            case '-':
+                kind = match('>') ? TokenKind::Arrow : TokenKind::Minus;
+                break;
+            case '=':
+                kind = match('=') ? TokenKind::Eq : TokenKind::Assign;
+                break;
+            case '!':
+                kind = match('=') ? TokenKind::Noteq : TokenKind::Not;
+                break;
+            case '<':
+                kind = match('=') ? TokenKind::Lessereq: TokenKind::Less;
+                break;
+            case '>':
+                kind = match('=') ? TokenKind::Greatereq : TokenKind::Greater;
+                break;
+            case '&':
+                //we need better diag handling for this and [no bitwise handling for now]
+                if(!match('&')){
+                    error_at(tok_line, tok_col, "excpected '&&'");
+                }
+
+                kind = TokenKind::And;
+                break;
+            case '|' :
+                if(!match('|')){
+                    error_at(tok_line, tok_col, "excpected '||'");
+                }
+
+                kind = TokenKind::Or;
+                break;
+                
             default:
                 error_at(tok_line, tok_col, std::string("unexpected character ") + c + "'");
         }
