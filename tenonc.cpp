@@ -47,7 +47,7 @@ struct Token{
     std::exit(EXIT_FAILURE);
 }
 
-bool is_digit(const char &c){
+bool is_digit(char c){
     return c >= '0' && c <= '9';
 }
 
@@ -82,13 +82,13 @@ struct Lexer{
     }
 
     void add(TokenKind kind, const std::string& text, int tok_line, int tok_col){
-        tokens.push_back(Token{kind, text, line, col});
+        tokens.push_back(Token{kind, text, tok_line, tok_col});
     }
     
     void number(int tok_line, int tok_col){
         size_t start = pos;
         
-        while(isdigit(peek())){
+        while(is_digit(peek())){
             advance();
         }    
         
@@ -106,18 +106,17 @@ struct Lexer{
                 continue;
             }
             
-            
+            if(is_digit(c)){
+                number(tok_line, tok_col);
+                continue;
+            }
+
             if(c == '/' && peek(1) == '/'){
                 while(pos < src.size() && peek() != '\n'){
                     advance();
                 }
                 
                 continue;
-
-                if(is_digit(c)){
-                    number(tok_line, tok_col);
-                    continue;
-                }
             }
             
 
