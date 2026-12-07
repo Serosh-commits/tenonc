@@ -45,7 +45,7 @@ struct Token{
     }
 
     std::cerr<<"  "<<g_source.substr(start, end - start);
-    std::cerr<<"  "<<std::string(col-1,' ')<<"\n";
+    std::cerr<<"  "<<std::string(col-1,' ')<<"^\n";
     std::exit(EXIT_FAILURE);
 }
 
@@ -54,7 +54,7 @@ bool is_digit(char c){
 }
 
 bool is_alpha(char c){
-    return (c >= 'a' && c <= 'z') || (c >= 'A' || c <= 'Z') || (c == '_');
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
 }
 
 bool is_alnum(char c){
@@ -108,7 +108,7 @@ struct Lexer{
     void identifier(int tok_line, int tok_col){
         size_t start = pos;
 
-        while(is_alnum()){
+        while(is_alnum(peek())){
             advance();
         }
 
@@ -138,7 +138,7 @@ struct Lexer{
                 continue;
             }
             
-            if(is_alnum(c)){
+            if(is_alpha(c)){
                 identifier(tok_line, tok_col);
                 continue;
             }
@@ -198,7 +198,7 @@ int main(int argc, char *argv[]){
     
     std::string mode = "build";
     std::string path;
-    for(int i = 0; i < argc; ++i){
+    for(int i = 1; i < argc; ++i){
         std::string arg = argv[i];
         if(arg == "--tokens"){
             mode = "tokens";
