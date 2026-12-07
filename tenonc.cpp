@@ -12,11 +12,18 @@ std::string g_source;
 enum class TokenKind{
     Int, 
     Ident,
+    LeftParen,
+    RightParen,
+    LBrace,
+    RBrace,
+    Comma,
+    Colon,
+    SemiColon,
     NewLine,
     Eof
 };
 
-const char* KIND_NAMES[] = {"Int", "Ident", "NewLine", "Eof"};
+const char* KIND_NAMES[] = {"Int", "Ident","LeftParen","RightParen", "LBrace", "RBrace", "Comma", "Colon", "SemiColon","NewLine","Eof"};
 
 struct Token{
     TokenKind kind;
@@ -114,6 +121,36 @@ struct Lexer{
 
         add_token(TokenKind::Ident, src.substr(start, pos - start), tok_line, tok_col);
     }
+    
+    void symbol(int tok_line, int tok_col){
+        size_t start = pos;
+        char c = advance();
+        //by default keep the token as eof
+        TokenKind kind = TokenKind::Eof;
+        switch(c){
+            case '(':
+                kind = TokenKind::LeftParen;
+                break;
+            case ')':
+                kind = TokenKind::RightParen;
+                break;
+            case '{':
+                kind = TokenKind::LBrace;
+                break;
+            case '}':
+                kind = TokenKind::RBrace;
+                break;
+            case ',':
+                kind = TokenKind::Comma;
+                break;
+            case ';':
+                kind = TokenKind::SemiColon;
+                break;
+            default:
+                error_at(tok_line, tok_col, std::string("unexpected character ") + c + "'");
+        }
+       add_token(kind, src.substr(start, pos - start), tok_line, tok_col);
+    }
 
     void run(){
         while(pos < src.size()){
@@ -127,7 +164,7 @@ struct Lexer{
                 continue;
             }
 
-            if(c == ' '||  c == '\t' || c == '\r' ){
+            if(c == ' '||  c == '\t' || c == '\r' ){    
                
                 advance();
                 continue;
@@ -151,8 +188,7 @@ struct Lexer{
                 continue;
             }
             
-
-            error_at(tok_line, tok_col, std::string("unexpected character '") + c + "'");
+            symbol(tok_line, tok_col);
         }
 
         add_token(TokenKind::Eof,"",line, col );
