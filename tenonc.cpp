@@ -49,6 +49,15 @@ enum class TokenKind{
     Eof
 };
 
+enum class ExprKind{
+    Int,
+    Bool, 
+    Var,
+    Unary,
+    Binary,
+    Call,
+};
+
 const char* KIND_NAMES[] = {
     "Int", "Ident","Fn","Let","Var","If","Else","While","Return","True","False", "LeftParen", "RightParen", "LBrace", "RBrace",
     "Comma", "Colon", "SemiColon", "Arrow", "Plus", "Minus", "Star",
@@ -73,6 +82,21 @@ struct Token{
     std::string text;
     int line;
     int col;
+};
+
+struct Expr{
+    ExprKind kind = ExprKind::Int;
+    int line = 0;
+    int col = 0;
+
+    long long value  = 0;
+    std::string name; 
+
+    TokenKind op = TokenKind::Eof;
+
+    Expr* left = nullptr;
+    Expr* right = nullptr;
+    std::vector<Expr*>args;
 };
 
 [[noreturn]]void error_at(int line,int col, const std::string& message){
