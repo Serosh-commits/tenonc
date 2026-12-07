@@ -53,6 +53,13 @@ bool is_digit(char c){
     return c >= '0' && c <= '9';
 }
 
+bool is_alpha(char c){
+    return (c >= 'a' && c <= 'z') || (c >= 'A' || c <= 'Z') || (c == '_');
+}
+
+bool is_alnum(char c){
+    return is_alpha(c) || is_digit(c);
+}
 
 struct Lexer{
     std::string src;
@@ -97,6 +104,16 @@ struct Lexer{
         
         add_token(TokenKind::Int, src.substr(start, pos - start), tok_line, tok_col);
     }    
+    
+    void identifier(int tok_line, int tok_col){
+        size_t start = pos;
+
+        while(is_alnum()){
+            advance();
+        }
+
+        add_token(TokenKind::Ident, src.substr(start, pos - start), tok_line, tok_col);
+    }
 
     void run(){
         while(pos < src.size()){
@@ -118,6 +135,11 @@ struct Lexer{
             
             if(is_digit(c)){
                 number(tok_line, tok_col);
+                continue;
+            }
+            
+            if(is_alnum(c)){
+                identifier(tok_line, tok_col);
                 continue;
             }
 
