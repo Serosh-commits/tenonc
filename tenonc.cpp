@@ -16,6 +16,8 @@ enum class TokenKind{
     Eof
 };
 
+const char* KIND_NAMES[] = {"Int", "Ident", "NewLine", "Eof"};
+
 struct Token{
     TokenKind kind;
     std::string text;
@@ -155,13 +157,39 @@ std::string read_file(const std::string& path){
     return buffer.str();
 }
 
+void dump_tokens(const std::vector<Token>& tokens){
+    for(const Token& t : tokens){
+        std::cout<< t.line << ":" << t.col << "\t" <<KIND_NAMES[static_cast<int>(t.kind)];
+        
+        if(!t.text.empty()){
+            std::cout<< "\t" << t.text;
+        }
+        
+
+        std::cout<<"\n";
+    }
+
+    std::cout<<tokens.size()<<"\n";
+}
+
 int main(int argc, char *argv[]){
-    if(argc != 2){
-        std::cerr<<"Usage: ./tenonc <input file>\n";
+    
+    std::string mode = "build";
+    std::string path;
+    for(int i = 0; i < argc; ++i){
+        std::string arg = argv[i];
+        if(arg == "--tokens"){
+            mode = "tokens";
+        } else {
+            path = arg;
+        }
+    }
+
+    if(path.empty()){
+        std::cerr<<"Usage : tenonc [--tokens] <file.tn>\n";
         return EXIT_FAILURE;
     }
 
-    std::string path = argv[1];
     if(!path.ends_with(".tn")){
         std::cerr<<"the input file path should end with .tn\n";
         return EXIT_FAILURE;
@@ -171,6 +199,10 @@ int main(int argc, char *argv[]){
     g_source = read_file(g_path);
     
     std::vector<Token> tokens = lex(g_source);
-    std::cout<<tokens.size();
+    if(mode == "tokens"){
+        dump_tokens(tokens);
+        return EXIT_SUCCESS;
+    }
+
     return EXIT_SUCCESS;
 }
