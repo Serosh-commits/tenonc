@@ -4,6 +4,7 @@
 #include<cstdlib>
 #include<string>
 #include<vector>
+#include<algorithm>
 
 std::string g_path;
 std::string g_source;
@@ -46,6 +47,11 @@ struct Token{
     std::exit(EXIT_FAILURE);
 }
 
+bool is_digit(const char &c){
+    return c >= '0' && c <= '9';
+}
+
+
 struct Lexer{
     std::string src;
     size_t pos = 0;
@@ -79,6 +85,16 @@ struct Lexer{
         tokens.push_back(Token{kind, text, line, col});
     }
     
+    void number(int tok_line, int tok_col){
+        size_t start = pos;
+        
+        while(isdigit(peek())){
+            advance();
+        }    
+        
+        add(TokenKind::Int, src.substr(start, pos - start), tok_line, tok_col);
+    }    
+
     void run(){
         while(pos < src.size()){
             char c = peek();
@@ -89,13 +105,19 @@ struct Lexer{
                 advance();
                 continue;
             }
-
+            
+            
             if(c == '/' && peek(1) == '/'){
-                while(pos < src.size() && peek != '\n'){
+                while(pos < src.size() && peek() != '\n'){
                     advance();
                 }
-
+                
                 continue;
+
+                if(is_digit(c)){
+                    number(tok_line, tok_col);
+                    continue;
+                }
             }
             
 
@@ -105,7 +127,6 @@ struct Lexer{
         add(TokenKind::Eof,"",line, col );
     }
 };
-
 
 std::vector<Token> lex(const std::string& src){
     Lexer lexer;
