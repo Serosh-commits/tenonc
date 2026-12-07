@@ -15,6 +15,7 @@ enum class TokenKind{
     Ident,
     Fn,
     Let,
+    Var,
     If,
     Else,
     While,
@@ -49,7 +50,7 @@ enum class TokenKind{
 };
 
 const char* KIND_NAMES[] = {
-    "Int", "Ident","Fn","Let","If","Else","While","Return","True","False", "LeftParen", "RightParen", "LBrace", "RBrace",
+    "Int", "Ident","Fn","Let","Var","If","Else","While","Return","True","False", "LeftParen", "RightParen", "LBrace", "RBrace",
     "Comma", "Colon", "SemiColon", "Arrow", "Plus", "Minus", "Star",
     "Slash", "Percent", "Assign", "Eq", "Noteq", "Less", "Greater",
     "Greatereq", "Lessereq", "And", "Or", "Not", "NewLine", "Eof"
