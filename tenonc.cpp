@@ -6,6 +6,7 @@
 #include<vector>
 #include<algorithm>
 #include<map>
+#include<climits>
 
 std::string g_path;
 std::string g_source;
@@ -169,7 +170,7 @@ struct Parser {
         error_at(peek().line, peek().col, message);
     }
 
-    Token except(TokenKind kind, const std::string& what){
+    Token expect(TokenKind kind, const std::string& what){
         if(!check(kind)){
             error_here("excepted" + what + ", found" + describe(peek()));
         }
@@ -183,6 +184,57 @@ struct Parser {
         e->line = at.line;
         e->col = at.col;
         return e;
+    }
+
+    long long parse_int(const Token& t){
+        long long value = 0;
+        for(char c : t.text){
+            int digit = c - '0';
+            if(value > (LLONG_MAX - digit) / 10){
+                error_at(t.line, t.col, "the number " + t.text + "is too large for i64");
+            }
+
+            value = value * 10 + digit;
+        }
+
+        return value;
+    }
+
+    Expr* parse_primary(){
+        Token t = peek();
+        if(t.kind == TokenKind::Int){
+            advance();
+            Expr* e = new_expr(ExprKind::Int , t);
+            e->value = parse_int(t);
+            return e;
+        }
+
+        if(t.kind == TokenKind::True || t.kind == TokenKind::False){
+            advance();
+            Expr* e = new_expr(ExprKind::Bool, t);
+            e->value = (t.kind == TokenKind::True) ? 1 : 0;
+            return e;
+        }
+
+        if(t.kind == TokenKind::Ident){
+            advance();
+            Expr* e = new_expr(ExprKind::Var, t);
+            e->name = t.text;
+            return e;
+        }
+
+        if(t.kind == TokenKind::LeftParen){
+            advance();
+            Expr* inner = parse_expr();
+            expect(TokenKind::RightParen, "')'");
+            return inner;
+        }
+
+        error_here("expected an expression, found" + describe(t));
+    }
+
+    Expr *parse_expr(){
+        return parse_primary();
     }
 };
 
