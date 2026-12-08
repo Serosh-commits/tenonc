@@ -238,6 +238,42 @@ struct Parser {
     }
 };
 
+std::string op_text(TokenKind op){
+    switch(op){
+        case TokenKind::Plus:
+            return "+";
+        case TokenKind::Minus:
+            return "-";
+        case TokenKind::Star:
+            return "*";
+        case TokenKind::Slash:
+            return "/";
+        case TokenKind::Percent:
+            return "%";
+        case TokenKind::Eq:
+            return "==";
+        case TokenKind::NotEq:
+            return "!=";
+        case TokenKind::Less:
+            return "<";
+        case TokenKind::LessEq:
+            return "<=";
+        case TokenKind::Greater:
+            return ">";
+        case TokenKind:GreaterEq:
+            return ">=";
+        case TokenKind::And:
+            return "&&";
+        case TokenKind::Or:
+            return "||";
+        case TokenKind::Not:
+            return "!";
+        default:
+            return "?";
+    }
+}
+
+
 bool is_digit(char c){
     return c >= '0' && c <= '9';
 }
