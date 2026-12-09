@@ -232,9 +232,21 @@ struct Parser {
 
         error_here("expected an expression, found" + describe(t));
     }
+    
+    Expr* parse_unary(){
+        if(check(TokenKind::Minus) || check(TokenKind::Not)){
+            Token op = advance();
+            Expr* e = new_expr(ExprKind::Unary, op);
+            e->op = op.kind;
+            e->left = parse_unary();
+
+            return e;
+        }
+        return parse_primary();
+    }
 
     Expr *parse_expr(){
-        return parse_primary();
+        return parse_unary();
     }
 };
 
