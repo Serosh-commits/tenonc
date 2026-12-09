@@ -252,15 +252,15 @@ std::string op_text(TokenKind op){
             return "%";
         case TokenKind::Eq:
             return "==";
-        case TokenKind::NotEq:
+        case TokenKind::Noteq:
             return "!=";
         case TokenKind::Less:
             return "<";
-        case TokenKind::LessEq:
+        case TokenKind::Lessereq:
             return "<=";
         case TokenKind::Greater:
             return ">";
-        case TokenKind:GreaterEq:
+        case TokenKind::Greatereq:
             return ">=";
         case TokenKind::And:
             return "&&";
@@ -273,6 +273,30 @@ std::string op_text(TokenKind op){
     }
 }
 
+std::string expr_str(const Expr* e){
+    switch(e->kind){
+        case ExprKind::Int:
+            return std::to_string(e->value);
+        case ExprKind::Bool:
+            return e->value ? "true" : "false";
+        case ExprKind::Var:
+            return e->name;
+        case ExprKind::Unary:
+            return "(" + op_text(e->op) + " " + expr_str(e->left) + ")";
+        case ExprKind::Binary:
+            return "(" + op_text(e->op) + " " + expr_str(e->left) + " " + expr_str(e->right) + ")";
+        case ExprKind::Call:{
+            std::string s = "(call" + e->name;
+            for(const Expr* arg : e->args){
+                s += " " + expr_str(arg);
+            }
+            return s + ")";
+        }
+            
+    }
+
+    return "?";
+}
 
 bool is_digit(char c){
     return c >= '0' && c <= '9';
@@ -542,13 +566,15 @@ int main(int argc, char *argv[]){
         std::string arg = argv[i];
         if(arg == "--tokens"){
             mode = "tokens";
+        } else if(arg == "--ast"){
+          mode = "ast";  
         } else {
             path = arg;
         }
     }
 
     if(path.empty()){
-        std::cerr<<"Usage : tenonc [--tokens] <file.tn>\n";
+        std::cerr<<"Usage : tenonc [--tokens] [--ast] <file.tn>\n";
         return EXIT_FAILURE;
     }
 
@@ -566,5 +592,12 @@ int main(int argc, char *argv[]){
         return EXIT_SUCCESS;
     }
 
+    Parser parser;
+    parser.tokens = tokens;
+    if(mode == "ast"){
+        Expr* e = parser.parse_expr();
+        std::cout<<expr_str(e);
+        return EXIT_SUCCESS;
+    }
     return EXIT_SUCCESS;
 }
