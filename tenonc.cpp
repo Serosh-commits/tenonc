@@ -285,6 +285,11 @@ struct Parser {
             e->left = left;
             e->right = right;
             left = e;
+
+            if(prec == 3 && precedence(peek().kind) == 3){
+                error_here("comparisions can't be chained joint them with && or ||");
+            }
+
         }
         return left;
     }
