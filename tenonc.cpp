@@ -244,10 +244,32 @@ struct Parser {
         }
         return parse_primary();
     }
-
-    Expr *parse_expr(){
-        return parse_unary();
+    
+    int precedence(TokenKind kind) const{
+        switch(kind){
+            case TokenKind::Or:
+                return 1;
+            case TokenKind::And:
+                return 2;
+            case TokenKind::Eq:
+            case TokenKind::Noteq:
+            case TokenKind::Less:
+            case TokenKind::Lessereq:
+            case TokenKind::Greater:
+            case TokenKind::Greatereq:
+                return 3;
+            case TokenKind::Plus:
+            case TokenKind::Minus:
+                return 4;
+            case TokenKind::Star:
+            case TokenKind::Slash:
+            case TokenKind::Percent:
+                return 5;
+            default:
+                return 0;
+        }
     }
+
 };
 
 std::string op_text(TokenKind op){
