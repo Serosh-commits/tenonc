@@ -269,7 +269,25 @@ struct Parser {
                 return 0;
         }
     }
+    
+    Expr* parse_expr(int min_prec = 1){
+        Expr* left = parse_unary();
+        while(true){
+            int prec = precedence(peek().kind);
+            if(prec == 0 || prec < min_prec){
+                break;
+            }
 
+            Token op = advance();
+            Expr* right = parse_expr(prec + 1);
+            Expr* e = new_expr(ExprKind::Binary, op);
+            e->op = op.kind;
+            e->left = left;
+            e->right = right;
+            left = e;
+        }
+        return left;
+    }
 };
 
 std::string op_text(TokenKind op){
