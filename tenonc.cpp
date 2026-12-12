@@ -218,6 +218,20 @@ struct Parser {
 
         if(t.kind == TokenKind::Ident){
             advance();
+            if(check(TokenKind::LeftParen)){
+                advance();
+                Expr* call = new_expr(ExprKind::Call, t);
+                call->name = t.text;
+                if(!check(TokenKind::RightParen)){
+                    do {
+                        call->args.push_back(parse_expr());
+                    } while(match(TokenKind::Comma));
+                }
+
+                expect(TokenKind::RightParen, "')' after the arguments");
+                return call;
+            }
+
             Expr* e = new_expr(ExprKind::Var, t);
             e->name = t.text;
             return e;
