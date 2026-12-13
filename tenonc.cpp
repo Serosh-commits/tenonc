@@ -124,6 +124,28 @@ struct Expr{
     std::vector<Expr*>args;
 };
 
+enum class StmtKind{
+    Let,
+    Assign,
+    ExprStmt,
+    Return,
+    If,
+    While,
+    Block,
+};
+
+struct Stmt{
+    StmtKind kind = StmtKind::ExprStmt;
+    int line = 0;
+    int col = 0;
+    std::string name;
+    bool is_var = false;
+    std::string type_name;
+    Expr* expr = nullptr;
+    std::vector<Stmt*> body;
+    std::vector<Stmt*> else_body;
+};
+
 struct Parser {
     std::vector<Token> tokens;
     size_t pos = 0;
